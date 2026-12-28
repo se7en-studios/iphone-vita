@@ -173,7 +173,7 @@ async function main() {
   );
   const { data: products, error } = await supabase
     .from("products")
-    .select("slug, name, storage, color, specifications");
+    .select("slug, name, storage, color, condition, specifications");
   if (error) throw error;
   const bySlug = new Map(
     (products ?? []).map((p) => [
@@ -190,19 +190,43 @@ async function main() {
         p.slug as string,
       ]),
   );
-  const slugOf = (name: string) => map[name] ?? bySupplierName.get(name);
-  const unmapped = rows.filter((r) => !slugOf(r.name));
+  const nuevos = new Set(
+    (products ?? [])
+      .filter((p) => p.condition === "nuevo")
+      .map((p) => p.slug as string),
+  );
+  const known = (name: string) => map[name] ?? bySupplierName.get(name);
+  // El proveedor cambia detalles del nombre (un punto, un espacio): si el slug que
+  // le tocaría ya es de un producto nuevo de la tienda, es ese y no uno para crear.
+  const slugOf = (r: SupplierRow) => {
+    const slug = known(r.name);
+    if (slug || !(r.category in CATEGORY_MAP)) return slug;
+    const derived = newProductRow(r).slug;
+    return nuevos.has(derived) ? derived : undefined;
+  };
+  const claimed = new Set(rows.map((r) => known(r.name)).filter(Boolean));
+  const unmapped = rows.filter((r) => !slugOf(r));
   const report = {
     updated: 0,
     same: 0,
     consultar: 0,
     jumps: [] as string[],
     missing: [] as string[],
+    repeated: [] as string[],
+    failed: [] as string[],
   };
 
   for (const r of rows) {
-    const slug = slugOf(r.name);
+    const slug = slugOf(r);
     if (!slug) continue;
+    if (!known(r.name)) {
+      // Dos filas para el mismo producto: manda la primera, no se pisan los costos.
+      if (claimed.has(slug)) {
+        report.repeated.push(`${r.name} -> ${slug}`);
+        continue;
+      }
+      claimed.add(slug);
+    }
     if (r.price == null) {
       report.consultar++;
       continue;
@@ -239,6 +263,7 @@ async function main() {
   const toCreate = unmapped.filter(
     (r) => r.price != null && r.category in CATEGORY_MAP,
   );
+  let created = 0;
   for (const r of toCreate) {
     const row = newProductRow(r);
     console.log(
@@ -246,12 +271,17 @@ async function main() {
     );
     if (apply) {
       const { error: insErr } = await supabase.from("products").insert(row);
-      if (insErr) throw insErr;
+      if (insErr) {
+        // Uno que falla no frena a los demás; se informa al final.
+        report.failed.push(`${r.name} -> ${row.slug}: ${insErr.message}`);
+        continue;
+      }
     }
+    created++;
   }
 
   console.log(
-    `\nActualizados: ${report.updated} | Sin cambio: ${report.same} | "Consultar": ${report.consultar} | Creados ocultos: ${toCreate.length}`,
+    `\nActualizados: ${report.updated} | Sin cambio: ${report.same} | "Consultar": ${report.consultar} | Creados ocultos: ${created}`,
   );
   if (report.jumps.length)
     console.log(
@@ -261,6 +291,12 @@ async function main() {
     console.log(
       `\nEl mapa apunta a productos que no existen:\n  ${report.missing.join("\n  ")}`,
     );
+  if (report.repeated.length)
+    console.log(
+      `\nRepetidos en la lista del proveedor (se usó el primero):\n  ${report.repeated.join("\n  ")}`,
+    );
+  if (report.failed.length)
+    console.log(`\nNo se pudieron crear:\n  ${report.failed.join("\n  ")}`);
   if (unmapped.length) {
     console.log(
       `\nSin mapear (${unmapped.length}):\n  ${unmapped.map((r) => r.name).join("\n  ")}`,
@@ -273,7 +309,8 @@ async function main() {
         `  ${p.slug} | ${p.name} ${p.storage ?? ""} ${p.color ?? ""}`,
       );
   }
-  if (report.jumps.length || report.missing.length) process.exitCode = 1; // dispara el mail de GitHub
+  if (report.jumps.length || report.missing.length || report.failed.length)
+    process.exitCode = 1; // dispara el mail de GitHub
 }
 
 main().catch((e) => {
