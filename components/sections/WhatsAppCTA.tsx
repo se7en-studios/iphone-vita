@@ -49,7 +49,7 @@ export function WhatsAppCTA() {
                 href={waLink(GENERAL_MESSAGE)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-fg/80 underline decoration-fg/25 underline-offset-4 transition hover:text-fg hover:decoration-fg/60"
+                className="font-medium text-fg/80 underline decoration-fg/25 underline-offset-4 transition hover:text-fg hover:decoration-fg/60 max-md:-my-3 max-md:inline-block max-md:py-3"
               >
                 {pretty(WHATSAPP_NUMBER)}
               </a>

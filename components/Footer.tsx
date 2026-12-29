@@ -70,7 +70,7 @@ type FooterLink = { label: string; href: string; external?: boolean };
 
 function FooterLinks({ links }: { links: FooterLink[] }) {
   const cls =
-    "block py-2.5 transition-colors duration-200 hover:text-white md:inline-block md:py-0";
+    "block py-3 transition-colors duration-200 hover:text-white md:inline-block md:py-0";
   return (
     <ul className="pb-3 text-sm text-white/55 md:space-y-2.5 md:pb-0 md:text-[13px]">
       {links.map((l) => (
@@ -178,7 +178,7 @@ export function Footer() {
               href={waLink("Hola iPhone Vita!")}
               target="_blank"
               rel="noopener noreferrer"
-              className="tabular inline-flex items-center gap-2 text-[13px] font-medium text-champagne transition-colors hover:text-champagne-light"
+              className="tabular inline-flex items-center gap-2 text-[13px] font-medium text-champagne transition-colors hover:text-champagne-light max-md:-my-3 max-md:min-h-11"
             >
               <ChatIcon className="size-4" />
               {pretty(WHATSAPP_NUMBER)}
@@ -220,7 +220,7 @@ export function Footer() {
             href="https://se7endev.vercel.app/"
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex shrink-0 items-center gap-2.5 self-start rounded-full border border-white/10 px-3.5 py-1.5 transition-colors hover:border-white/25 hover:bg-white/[0.04] md:self-auto"
+            className="group inline-flex shrink-0 items-center gap-2.5 self-start rounded-full border border-white/10 px-3.5 py-1.5 transition-colors hover:border-white/25 hover:bg-white/[0.04] max-md:min-h-11 md:self-auto"
           >
             <span className="text-white/45 transition-colors group-hover:text-white/70">
               Creado por

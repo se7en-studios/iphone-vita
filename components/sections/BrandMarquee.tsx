@@ -19,7 +19,7 @@ export function BrandMarquee({ products }: { products: Product[] }) {
   return (
     <section
       aria-label="Marcas disponibles"
-      className="marquee border-y border-fg/[0.08] bg-bg py-6 text-fg md:py-8"
+      className="marquee border-y border-fg/[0.08] bg-bg py-4 text-fg md:py-8"
       /* Desvanecido más largo que el global: las marcas entran y salen sin corte visible. */
       style={{
         maskImage:
@@ -37,7 +37,7 @@ export function BrandMarquee({ products }: { products: Product[] }) {
             <Link
               href={`/productos?marca=${encodeURIComponent(b)}`}
               tabIndex={i >= brands.length ? -1 : undefined}
-              className="flex items-center gap-8 rounded-full px-4 text-xl font-semibold tracking-[-0.025em] text-fg/35 transition-colors duration-300 hover:text-fg md:gap-12 md:px-6 md:text-[1.75rem]"
+              className="flex items-center gap-8 rounded-full px-4 text-xl font-semibold tracking-[-0.025em] text-fg/35 transition-colors duration-300 hover:text-fg max-md:min-h-11 md:gap-12 md:px-6 md:text-[1.75rem]"
             >
               {b}
               <span aria-hidden className="size-1 rounded-full bg-vita/40" />
