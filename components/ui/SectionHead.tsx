@@ -27,7 +27,7 @@ export function SectionHead({
       {action && (
         <Link
           href={action.href}
-          className="group/more -my-1 inline-flex shrink-0 items-center gap-1 self-start rounded-full py-2 text-[15px] font-medium text-vita underline-offset-4 hover:underline md:self-auto md:text-base"
+          className="group/more -my-1 inline-flex shrink-0 items-center gap-1 self-start rounded-full py-2 text-[15px] font-medium text-vita underline-offset-4 hover:underline max-md:-my-1.5 max-md:min-h-11 md:self-auto md:text-base"
         >
           {action.label}
           <span

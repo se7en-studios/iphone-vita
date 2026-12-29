@@ -29,7 +29,7 @@ const MORPH = "duration-500 ease-[var(--ease-out-expo)]";
 
 /** Botón de ícono de la barra: círculo neutro al pasar el mouse, anillo de foco del sitio. */
 const ICON_BTN =
-  "grid size-10 place-items-center rounded-full text-fg/80 transition-colors duration-200 hover:bg-fg/[0.06] hover:text-fg";
+  "grid size-11 md:size-10 place-items-center rounded-full text-fg/80 transition-colors duration-200 hover:bg-fg/[0.06] hover:text-fg";
 
 /**
  * Mientras la navbar está en su lugar (arriba de todo, con la barra del dólar a la vista) es
@@ -124,7 +124,7 @@ export function Navbar() {
           }`}
         />
         <Bar island={island} className="gap-6">
-          <Link href="/" className="shrink-0 transition-opacity hover:opacity-85">
+          <Link href="/" className="shrink-0 transition-opacity hover:opacity-85 max-md:inline-flex max-md:min-h-11 max-md:items-center">
             <Wordmark dark />
           </Link>
           <nav
@@ -209,7 +209,7 @@ export function Navbar() {
           style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
         >
           <Bar island={island} className="justify-between">
-            <Link href="/" onClick={() => setMenu(false)} className="shrink-0">
+            <Link href="/" onClick={() => setMenu(false)} className="shrink-0 max-md:inline-flex max-md:min-h-11 max-md:items-center">
               <Wordmark dark />
             </Link>
             <button
